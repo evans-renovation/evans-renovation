@@ -5,6 +5,7 @@ import {
   Sparkles, Send, Loader2, Construction, CheckCircle2
 } from 'lucide-react';
 import ClientPortal from './ClientPortal';
+import ServiceAreaMap from './ServiceAreaMap';
 
 /**
  * EVANS RÉNOVATION WEBSITE
@@ -761,6 +762,11 @@ const systemPrompt = prompts[language];
           </div>
         </div>
       )}
+      
+      <ServiceAreaMap language={language} />
+
+      {/* Contact Footer */}
+      <section id="contact" className="bg-evans-earth text-white py-24 px-6">
       {/* Contact Footer */}
       <section id="contact" className="bg-evans-earth text-white py-24 px-6">
         {/* 1. The Big Header */}
