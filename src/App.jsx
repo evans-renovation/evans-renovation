@@ -767,8 +767,6 @@ const systemPrompt = prompts[language];
 
       {/* Contact Footer */}
       <section id="contact" className="bg-evans-earth text-white py-24 px-6">
-      {/* Contact Footer */}
-      <section id="contact" className="bg-evans-earth text-white py-24 px-6">
         {/* 1. The Big Header */}
         <div className="max-w-4xl mx-auto text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-serif mb-6">{t.cont_title}</h2>
