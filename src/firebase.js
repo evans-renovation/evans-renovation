@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, signInWithEmailAndPassword } from "firebase/auth";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, signOut, signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 // --- PASTE YOUR FIREBASE KEYS HERE ---
@@ -47,4 +47,7 @@ export const loginWithEmail = async (email, password) => {
 
 export const logout = async () => {
   await signOut(auth);
+};
+export const resetPassword = async (email) => {
+  await sendPasswordResetEmail(auth, email);
 };
