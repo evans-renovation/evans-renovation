@@ -796,6 +796,33 @@ const systemPrompt = prompts[language];
                 <div className="text-2xl font-serif">info@evansrenovation.fr</div>
               </div>
             </div>
+            {/* WhatsApp Block */}
+            <a
+              href="https://wa.me/33532189032"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-start gap-4 p-4 rounded-xl hover:bg-white/5 transition-colors group"
+            >
+              <svg
+                className="w-6 h-6 text-evans-heritage shrink-0 mt-0.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+              </svg>
+              <div>
+                <div className="text-sm text-white/50 uppercase tracking-widest font-bold">
+                  WhatsApp
+                </div>
+                <div className="text-2xl font-serif group-hover:text-evans-heritage transition-colors">
+                  {language === 'fr' ? 'Discuter sur WhatsApp' : 'Chat on WhatsApp'}
+                </div>
+              </div>
+            </a>
           </div>
 
           {/* Simple Form */}
@@ -845,6 +872,25 @@ const systemPrompt = prompts[language];
               <button className="w-full py-4 bg-evans-heritage text-white font-bold rounded hover:bg-[#586751] transition-all shadow-md">
                 {t.form_btn}
               </button>
+              <a
+                href="https://wa.me/33532189032"
+                target="_blank"
+                rel="noreferrer"
+                className="w-full py-3.5 border border-evans-earth/20 text-evans-earth font-bold rounded hover:bg-evans-stone transition-all flex items-center justify-center gap-2 text-sm"
+              >
+                <svg
+                  className="w-4 h-4 text-evans-heritage"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                </svg>
+                {language === 'fr' ? 'Ou écrivez-nous sur WhatsApp' : 'Or message us on WhatsApp'}
+              </a>
             </div>
           </form>
         </div>
