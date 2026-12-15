@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, LogOut, Lock, Loader2, User, PenTool, CheckCircle, Save, Eraser, Folder, ArrowLeft, FileText, ChevronRight, MessageSquare, XCircle, CheckSquare, Square, ListTodo, Wallet, Eye, EyeOff } from 'lucide-react';
+import { X, LogOut, Lock, Loader2, User, PenTool, CheckCircle, Save, Eraser, Folder, ArrowLeft, FileText, ChevronRight, MessageSquare, XCircle, CheckSquare, Square, ListTodo, Wallet, Eye, EyeOff, FileText, Download, ArrowLeft } from 'lucide-react';
 import { auth, db, loginWithGoogle, loginWithEmail, logout } from './firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { doc, getDoc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
@@ -78,7 +78,9 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
   const [clientData, setClientData] = useState(null);
   const [requests, setRequests] = useState([]); 
   const [activeFolderId, setActiveFolderId] = useState(null);
-  const [viewingFolderId, setViewingFolderId] = useState(null);
+  const [activeSubfolderId, setActiveSubfolderId] = useState(null);
+  const [activeNestedId, setActiveNestedId] = useState(null);
+  const [previewFile, setPreviewFile] = useState(null);
   const [currentRequest, setCurrentRequest] = useState(null);
 
   // Sign Modal
@@ -333,7 +335,7 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                        {clientData.folders.map(f => (
                           <button 
                              key={f.id}
-                             onClick={() => { setActiveFolderId(f.folderId); setViewingFolderId(null); }}
+                            onClick={() => { setActiveFolderId(f.folderId); setActiveSubfolderId(null); setActiveNestedId(null); setPreviewFile(null); }}
                              className={`px-5 py-2.5 rounded font-bold text-sm whitespace-nowrap transition-all flex items-center gap-2 border shadow-sm ${activeFolderId === f.folderId ? 'bg-evans-earth text-white border-evans-earth' : 'bg-white text-evans-earth border-black/10 hover:bg-slate-50'}`}
                           >
                              <Folder size={16} className={activeFolderId === f.folderId ? 'text-evans-heritage' : 'text-black/30'} /> 
@@ -487,50 +489,134 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                 );
               })()}
               
-              {/* The Iframe */}
-              {/* Subfolder Navigation Bar (opens inside the same box) */}
-              {!currentRequest && (() => {
+{/* Signature Requests still use the Drive embed; normal projects use the built-in browser */}
+              {currentRequest ? (
+                <iframe src={`https://drive.google.com/embeddedfolderview?id=${activeFolderId}#grid`} className="w-full flex-1 border-0 bg-slate-50" title="Signature Document"></iframe>
+              ) : (() => {
                 const activeProject = clientData?.folders?.find(f => f.folderId === activeFolderId);
-                if (!activeProject?.subfolders || activeProject.subfolders.length === 0) return null;
-                const currentEmbedId = viewingFolderId || activeFolderId;
+                if (!activeProject) return null;
+
+                // Build clean subfolder tabs (auto-hides "General" if no root files exist)
+                const tabs = [];
+                if (activeProject.files?.length > 0) {
+                  tabs.push({ id: 'root', name: language === 'fr' ? 'Général' : 'General', files: activeProject.files, subfolders: [] });
+                }
+                (activeProject.subfolders || []).forEach(sf => tabs.push(sf));
+
+                const currentTab = tabs.find(tb => tb.id === activeSubfolderId) || tabs[0];
+                const nestedFolders = currentTab?.subfolders || [];
+                const activeNested = nestedFolders.find(nf => nf.id === activeNestedId) || null;
+                const displayFiles = activeNested ? (activeNested.files || []) : (currentTab?.files || []);
+
                 return (
-                  <div className="flex flex-wrap items-center gap-2 px-6 py-3 bg-slate-100 border-b border-black/5">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-black/40 mr-1">
-                      Folders:
-                    </span>
-                    <button
-                      onClick={() => setViewingFolderId(null)}
-                      className={`px-3 py-1.5 rounded text-xs font-bold transition-all ${
-                        currentEmbedId === activeFolderId
-                          ? 'bg-evans-heritage text-white shadow-sm'
-                          : 'bg-white text-evans-earth border border-black/10 hover:bg-slate-50'
-                      }`}
-                    >
-                      Main Folder
-                    </button>
-                    {activeProject.subfolders.map((sub) => (
-                      <button
-                        key={sub.id}
-                        onClick={() => setViewingFolderId(sub.id)}
-                        className={`px-3 py-1.5 rounded text-xs font-bold transition-all flex items-center gap-1.5 ${
-                          currentEmbedId === sub.id
-                            ? 'bg-evans-heritage text-white shadow-sm'
-                            : 'bg-white text-evans-earth border border-black/10 hover:bg-slate-50'
-                        }`}
-                      >
-                        <Folder size={13} />
-                        {sub.name}
-                      </button>
-                    ))}
+                  <div className="flex-1 flex flex-col bg-slate-50 min-h-[380px]">
+                    {/* Subfolder Tabs */}
+                    {tabs.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2 px-6 py-3 bg-white border-b border-black/5">
+                        {tabs.map(tab => (
+                          <button
+                            key={tab.id}
+                            onClick={() => { setActiveSubfolderId(tab.id); setActiveNestedId(null); setPreviewFile(null); }}
+                            className={`px-3.5 py-1.5 rounded text-xs font-bold transition-all flex items-center gap-1.5 ${
+                              currentTab?.id === tab.id
+                                ? 'bg-evans-heritage text-white shadow-sm'
+                                : 'bg-slate-100 text-evans-earth hover:bg-slate-200'
+                            }`}
+                          >
+                            <Folder size={13} />
+                            {tab.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Optional Nested Subfolder Pills (if a subfolder contains sub-subfolders) */}
+                    {!previewFile && nestedFolders.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-2 px-6 py-2 bg-slate-100 border-b border-black/5">
+                        {currentTab?.files?.length > 0 && (
+                          <button
+                            onClick={() => setActiveNestedId(null)}
+                            className={`px-3 py-1 rounded text-[11px] font-bold ${!activeNested ? 'bg-evans-earth text-white' : 'bg-white text-black/60 border border-black/10'}`}
+                          >
+                            {currentTab.name}
+                          </button>
+                        )}
+                        {nestedFolders.map(nf => (
+                          <button
+                            key={nf.id}
+                            onClick={() => setActiveNestedId(nf.id)}
+                            className={`px-3 py-1 rounded text-[11px] font-bold flex items-center gap-1 ${activeNested?.id === nf.id ? 'bg-evans-earth text-white' : 'bg-white text-black/60 border border-black/10'}`}
+                          >
+                            <Folder size={11} /> {nf.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* In-Page File Preview OR File Grid */}
+                    {previewFile ? (
+                      <div className="flex-1 flex flex-col">
+                        <div className="flex items-center justify-between px-6 py-2.5 bg-white border-b border-black/5">
+                          <button
+                            onClick={() => setPreviewFile(null)}
+                            className="flex items-center gap-1.5 text-xs font-bold text-evans-earth hover:text-evans-heritage"
+                          >
+                            <ArrowLeft size={14} /> {language === 'fr' ? 'Retour aux fichiers' : 'Back to files'}
+                          </button>
+                          <span className="text-xs font-semibold text-black/60 truncate max-w-[50%]">{previewFile.name}</span>
+                          <a
+                            href={`https://drive.google.com/uc?export=download&id=${previewFile.id}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="flex items-center gap-1.5 text-xs font-bold bg-evans-earth text-white px-3 py-1.5 rounded hover:bg-black/80"
+                          >
+                            <Download size={13} /> {language === 'fr' ? 'Télécharger' : 'Download'}
+                          </a>
+                        </div>
+                        <iframe
+                          src={`https://drive.google.com/file/d/${previewFile.id}/preview`}
+                          className="w-full flex-1 min-h-[480px] border-0 bg-slate-100"
+                          title={previewFile.name}
+                          allow="autoplay"
+                        />
+                      </div>
+                    ) : displayFiles.length === 0 ? (
+                      <div className="flex-1 flex items-center justify-center p-12 text-sm text-black/40">
+                        {language === 'fr' ? 'Aucun fichier dans ce dossier pour le moment.' : 'No files in this folder yet.'}
+                      </div>
+                    ) : (
+                      <div className="p-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 overflow-y-auto">
+                        {displayFiles.map(file => {
+                          const isImage = file.mimeType?.startsWith('image/');
+                          return (
+                            <button
+                              key={file.id}
+                              onClick={() => setPreviewFile(file)}
+                              className="group bg-white rounded-lg border border-black/10 overflow-hidden shadow-sm hover:shadow-md hover:border-evans-heritage transition-all text-left flex flex-col"
+                            >
+                              <div className="h-32 w-full bg-slate-100 flex items-center justify-center overflow-hidden relative">
+                                {isImage ? (
+                                  <img
+                                    src={`https://drive.google.com/thumbnail?id=${file.id}&sz=w600`}
+                                    alt={file.name}
+                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                                    onError={(e) => { e.target.style.display = 'none'; }}
+                                  />
+                                ) : (
+                                  <FileText size={32} className="text-black/25 group-hover:text-evans-heritage transition-colors" />
+                                )}
+                              </div>
+                              <div className="p-3">
+                                <p className="text-xs font-semibold text-evans-earth line-clamp-2 break-words">{file.name}</p>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 );
               })()}
-
-              {/* The Iframe */}
-              <iframe src={`https://drive.google.com/embeddedfolderview?id=${viewingFolderId || activeFolderId}#grid`} className="w-full flex-1 border-0 bg-slate-50" title="Files"></iframe>
-            </div>
-          )}
-        </div>
 
         {showSignModal && currentRequest && (
           <div className="absolute inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
