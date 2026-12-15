@@ -78,6 +78,7 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
   const [clientData, setClientData] = useState(null);
   const [requests, setRequests] = useState([]); 
   const [activeFolderId, setActiveFolderId] = useState(null);
+  const [viewingFolderId, setViewingFolderId] = useState(null);
   const [currentRequest, setCurrentRequest] = useState(null);
 
   // Sign Modal
@@ -332,7 +333,7 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                        {clientData.folders.map(f => (
                           <button 
                              key={f.id}
-                             onClick={() => setActiveFolderId(f.folderId)}
+                             onClick={() => { setActiveFolderId(f.folderId); setViewingFolderId(null); }}
                              className={`px-5 py-2.5 rounded font-bold text-sm whitespace-nowrap transition-all flex items-center gap-2 border shadow-sm ${activeFolderId === f.folderId ? 'bg-evans-earth text-white border-evans-earth' : 'bg-white text-evans-earth border-black/10 hover:bg-slate-50'}`}
                           >
                              <Folder size={16} className={activeFolderId === f.folderId ? 'text-evans-heritage' : 'text-black/30'} /> 
@@ -487,7 +488,46 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
               })()}
               
               {/* The Iframe */}
-              <iframe src={`https://drive.google.com/embeddedfolderview?id=${activeFolderId}#grid`} className="w-full flex-1 border-0 bg-slate-50" title="Files"></iframe>
+              {/* Subfolder Navigation Bar (opens inside the same box) */}
+              {!currentRequest && (() => {
+                const activeProject = clientData?.folders?.find(f => f.folderId === activeFolderId);
+                if (!activeProject?.subfolders || activeProject.subfolders.length === 0) return null;
+                const currentEmbedId = viewingFolderId || activeFolderId;
+                return (
+                  <div className="flex flex-wrap items-center gap-2 px-6 py-3 bg-slate-100 border-b border-black/5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-black/40 mr-1">
+                      Folders:
+                    </span>
+                    <button
+                      onClick={() => setViewingFolderId(null)}
+                      className={`px-3 py-1.5 rounded text-xs font-bold transition-all ${
+                        currentEmbedId === activeFolderId
+                          ? 'bg-evans-heritage text-white shadow-sm'
+                          : 'bg-white text-evans-earth border border-black/10 hover:bg-slate-50'
+                      }`}
+                    >
+                      Main Folder
+                    </button>
+                    {activeProject.subfolders.map((sub) => (
+                      <button
+                        key={sub.id}
+                        onClick={() => setViewingFolderId(sub.id)}
+                        className={`px-3 py-1.5 rounded text-xs font-bold transition-all flex items-center gap-1.5 ${
+                          currentEmbedId === sub.id
+                            ? 'bg-evans-heritage text-white shadow-sm'
+                            : 'bg-white text-evans-earth border border-black/10 hover:bg-slate-50'
+                        }`}
+                      >
+                        <Folder size={13} />
+                        {sub.name}
+                      </button>
+                    ))}
+                  </div>
+                );
+              })()}
+
+              {/* The Iframe */}
+              <iframe src={`https://drive.google.com/embeddedfolderview?id=${viewingFolderId || activeFolderId}#grid`} className="w-full flex-1 border-0 bg-slate-50" title="Files"></iframe>
             </div>
           )}
         </div>
