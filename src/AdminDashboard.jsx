@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { db } from './firebase';
+import { db, resetPassword } from './firebase';
 import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, getDoc, arrayUnion, arrayRemove, addDoc, query, where, orderBy, onSnapshot } from 'firebase/firestore';
 import { 
   Loader2, Plus, Save, Trash2, PenTool, CheckCircle, XCircle, 
@@ -365,7 +365,21 @@ export default function AdminDashboard({ user, onLogout }) {
       setEditingId(null); fetchClients();
     } catch (error) { alert("Error saving changes."); }
   };
-
+const sendClientInvite = async (clientEmail) => {
+    if (!clientEmail.includes('@') || clientEmail.endsWith('@evans-portal.com')) {
+      alert('Switch this client to their real email address in CLIENT_MAP first before sending an email invite.');
+      return;
+    }
+    if (!window.confirm(`Send a Client Portal invite email to ${clientEmail}? They will receive a link to set their password.`)) {
+      return;
+    }
+    try {
+      await resetPassword(clientEmail);
+      alert(`Invite email sent to ${clientEmail}!`);
+    } catch (error) {
+      alert('Could not send invite. Make sure the Apps Script has run so their account exists.');
+    }
+  };
   const deleteClient = async (id) => {
     if (!window.confirm("Are you sure?")) return;
     await deleteDoc(doc(db, "clients", id)); fetchClients();
@@ -528,6 +542,12 @@ export default function AdminDashboard({ user, onLogout }) {
                           <button onClick={() => copyInvite(client)} className="text-xs mt-1 flex items-center gap-1 text-blue-600 hover:text-blue-800 transition-colors">
                              {copySuccess === client.id ? <CheckCircle size={12}/> : <MessageSquare size={12} />} {copySuccess === client.id ? "Copied!" : "Copy Invite"}
                           </button>
+                          <button
+  onClick={() => sendClientInvite(client.id)}
+  className="text-xs text-evans-heritage hover:underline font-semibold ml-3"
+>
+  Send Invite
+</button>
                         </td>
                         <td className="p-4">
                           {editingId === client.id ? (
