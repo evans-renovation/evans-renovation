@@ -332,7 +332,6 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                   {/* Job Folder Navigation Tabs */}
                   {!currentRequest && clientData?.folders && clientData.folders.length > 0 && (
                    <div className="flex gap-3 p-4 bg-evans-stone border-b border-black/5 overflow-x-auto shrink-0">
-```
                        {clientData.folders.map(f => (
                           <button 
                              key={f.id}
@@ -361,8 +360,6 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
 
                 return activeFolderObj && !currentRequest && (
                   <div className="bg-white border-b border-black/5 shrink-0 flex flex-col">
-```[cite: 17]
-*Verification:* Line 363 includes `flex-1 min-h-0` right below `return activeFolderObj && !currentRequest && (`[cite: 17].
                      
                      {/* Financial Progress Bar */}
                      {budget > 0 && (
@@ -382,8 +379,7 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                      )}
 
                     <div className="px-6 py-2.5 flex flex-col lg:flex-row gap-4 justify-between items-start shrink-0">
-```[cite: 18]
-*Verification:* The `Phase:` and message section uses `px-6 py-3` and `shrink-0` so it takes up less vertical height[cite: 13, 18].
+
                        {/* Left Column: Status, Admin Note & Site Diary */}
                        <div className="flex flex-col gap-6 flex-1 w-full lg:w-3/5 min-h-0">
                           
