@@ -358,7 +358,7 @@ const sendClientInvite = async (clientEmail) => {
 };
   const handleAddClient = async (e) => {
     e.preventDefault();
-    if (!newEmail || !newFolderId) return;
+    if (!newEmail) return;
     let finalEmail = newEmail.trim();
     if (!finalEmail.includes('@')) finalEmail = finalEmail + "@evans-portal.com";
     try {
@@ -381,21 +381,7 @@ const sendClientInvite = async (clientEmail) => {
       setEditingId(null); fetchClients();
     } catch (error) { alert("Error saving changes."); }
   };
-
-const sendClientInvite = async (clientEmail) => {
-  if (!PORTAL_INVITES_ENABLED) return;
-  if (!clientEmail || !clientEmail.includes('@') || clientEmail.endsWith('@evans-portal.com')) {
-    alert('Switch this client to their real email address before sending an invite.');
-    return;
-  }
-  if (!window.confirm(`Send a Client Portal invite email to ${clientEmail}?`)) return;
-  try {
-    await resetPassword(clientEmail);
-    alert(`Invite email sent to ${clientEmail}!`);
-  } catch (err) {
-    alert(err.message || 'Could not send invite.');
-  }
-};
+  
   const deleteClient = async (id) => {
     if (!window.confirm("Are you sure?")) return;
     await deleteDoc(doc(db, "clients", id)); fetchClients();
