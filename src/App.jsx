@@ -299,7 +299,7 @@ const systemPrompt = prompts[language];
     { 
       title: t.serv_5_title, 
       desc: t.serv_5_desc, 
-      icon: <Doplets className="w-6 h-6 text-evans-amber" /> 
+      icon: <Droplets className="w-6 h-6 text-evans-amber" /> 
     }
   ];
 
