@@ -51,3 +51,13 @@ export const logout = async () => {
 export const resetPassword = async (email) => {
   await sendPasswordResetEmail(auth, email);
 };
+// === LAUNCH CONTROL ===
+// Set to true when ready to send real client invite / password reset emails
+export const PORTAL_INVITES_ENABLED = false;
+
+export const resetPassword = async (email) => {
+  if (!PORTAL_INVITES_ENABLED) {
+    throw new Error('Client portal invites and password resets are currently locked for launch.');
+  }
+  await sendPasswordResetEmail(auth, email);
+};
