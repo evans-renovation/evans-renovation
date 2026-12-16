@@ -229,7 +229,7 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
         </div>
 
         {/* BODY */}
-       <div className="flex-1 min-h-0 flex flex-col bg-slate-50 relative">
+      <div className="flex-1 min-h-0 flex flex-col overflow-y-auto bg-slate-50 relative">
           {loading ? (
             <div className="absolute inset-0 flex items-center justify-center text-slate-400"><Loader2 className="animate-spin w-8 h-8" /></div>
           ) : !user ? (
@@ -381,7 +381,7 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                        </div>
                      )}
 
-                    <div className="px-6 py-3 flex flex-col lg:flex-row gap-6 justify-between items-start shrink-0">
+                    <div className="px-6 py-2.5 flex flex-col lg:flex-row gap-4 justify-between items-start shrink-0">
 ```[cite: 18]
 *Verification:* The `Phase:` and message section uses `px-6 py-3` and `shrink-0` so it takes up less vertical height[cite: 13, 18].
                        {/* Left Column: Status, Admin Note & Site Diary */}
@@ -590,37 +590,39 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                         {lang === 'fr' ? 'Aucun fichier dans ce dossier pour le moment.' : 'No files in this folder yet.'}
                       </div>
                     ) : (
-                      <div className="flex-1 min-h-0 overflow-y-auto p-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 content-start">
-                        {displayFiles.map(file => {
-                          const isImage = file.mimeType?.startsWith('image/');
-                          return (
-                            <button
-                              key={file.id}
-                              onClick={() => setPreviewFile(file)}
-                              className="group bg-white rounded-lg border border-black/10 overflow-hidden shadow-sm hover:shadow-md hover:border-evans-heritage transition-all text-left flex flex-col"
-                            >
-                              <div className="h-24 w-full bg-slate-100 flex items-center justify-center overflow-hidden relative">
-  {isImage ? (
-    <>
-      <FileText size={24} className="text-black/20 absolute" />
-      <img
-        src={`https://drive.google.com/thumbnail?id=${file.id}&sz=w600`}
-        alt={file.name}
-        className="w-full h-full object-cover group-hover:scale-105 transition-transform relative z-10"
-        onError={(e) => { e.target.style.display = 'none'; }}
-      />
-    </>
-  ) : (
-    <FileText size={26} className="text-black/30 group-hover:text-evans-heritage transition-colors" />
-  )}
+                      <div className="flex-1 min-h-0 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 content-start">
+  {displayFiles.map(file => {
+    const isImage = file.mimeType?.startsWith('image/');
+    return (
+      <button
+        key={file.id}
+        onClick={() => setPreviewFile(file)}
+        className="group bg-white rounded-lg border border-black/10 overflow-hidden shadow-sm hover:shadow-md hover:border-evans-heritage transition-all text-left flex flex-col"
+      >
+        {isImage ? (
+          <div className="h-24 w-full bg-slate-100 flex items-center justify-center overflow-hidden relative">
+            <FileText size={22} className="text-black/20 absolute" />
+            <img
+              src={`https://drive.google.com/thumbnail?id=${file.id}&sz=w600`}
+              alt={file.name}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform relative z-10"
+              onError={(e) => { e.target.style.display = 'none'; }}
+            />
+          </div>
+        ) : (
+          <div className="h-14 w-full bg-evans-stone/60 border-b border-black/5 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-white border border-black/10 flex items-center justify-center shadow-xs">
+              <FileText size={18} className="text-evans-heritage" />
+            </div>
+          </div>
+        )}
+        <div className="p-2.5">
+          <p className="text-xs font-semibold text-evans-earth line-clamp-2 break-words">{file.name}</p>
+        </div>
+      </button>
+    );
+  })}
 </div>
-<div className="p-2">
-  <p className="text-xs font-semibold text-evans-earth line-clamp-2 break-words">{file.name}</p>
-</div>
-                            </button>
-                          );
-                        })}
-                      </div>
                     )}
                   </div>
                 );
