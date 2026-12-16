@@ -499,7 +499,7 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                 // Build clean subfolder tabs (auto-hides "General" if no root files exist)
                 const tabs = [];
                 if (activeProject.files?.length > 0) {
-                  tabs.push({ id: 'root', name: language === 'fr' ? 'Général' : 'General', files: activeProject.files, subfolders: [] });
+                  tabs.push({ id: 'root', name: lang === 'fr' ? 'Général' : 'General', files: activeProject.files, subfolders: [] });
                 }
                 (activeProject.subfolders || []).forEach(sf => tabs.push(sf));
 
@@ -561,7 +561,7 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                             onClick={() => setPreviewFile(null)}
                             className="flex items-center gap-1.5 text-xs font-bold text-evans-earth hover:text-evans-heritage"
                           >
-                            <ArrowLeft size={14} /> {language === 'fr' ? 'Retour aux fichiers' : 'Back to files'}
+                            <ArrowLeft size={14} /> {lang === 'fr' ? 'Retour aux fichiers' : 'Back to files'}
                           </button>
                           <span className="text-xs font-semibold text-black/60 truncate max-w-[50%]">{previewFile.name}</span>
                           <a
@@ -570,7 +570,7 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                             rel="noreferrer"
                             className="flex items-center gap-1.5 text-xs font-bold bg-evans-earth text-white px-3 py-1.5 rounded hover:bg-black/80"
                           >
-                            <Download size={13} /> {language === 'fr' ? 'Télécharger' : 'Download'}
+                            <Download size={13} /> {lang === 'fr' ? 'Télécharger' : 'Download'}
                           </a>
                         </div>
                         <iframe
@@ -582,7 +582,7 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                       </div>
                     ) : displayFiles.length === 0 ? (
                       <div className="flex-1 flex items-center justify-center p-12 text-sm text-black/40">
-                        {language === 'fr' ? 'Aucun fichier dans ce dossier pour le moment.' : 'No files in this folder yet.'}
+                        {lang === 'fr' ? 'Aucun fichier dans ce dossier pour le moment.' : 'No files in this folder yet.'}
                       </div>
                     ) : (
                       <div className="p-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 overflow-y-auto">
