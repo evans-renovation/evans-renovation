@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { db, resetPassword } from './firebase';
+import { db, auth, resetPassword, PORTAL_INVITES_ENABLED } from './firebase';
 import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, getDoc, arrayUnion, arrayRemove, addDoc, query, where, orderBy, onSnapshot } from 'firebase/firestore';
 import { 
   Loader2, Plus, Save, Trash2, PenTool, CheckCircle, XCircle, 
@@ -340,7 +340,22 @@ export default function AdminDashboard({ user, onLogout }) {
       fetchClients();
     } catch (error) { alert("Error removing request."); }
   };
+const [newDriveFolder, setNewDriveFolder] = useState('');
 
+const sendClientInvite = async (clientEmail) => {
+  if (!PORTAL_INVITES_ENABLED) return;
+  if (!clientEmail || !clientEmail.includes('@') || clientEmail.endsWith('@evans-portal.com')) {
+    alert('Switch this client to their real email address before sending an invite.');
+    return;
+  }
+  if (!window.confirm(`Send a Client Portal invite email to ${clientEmail}?`)) return;
+  try {
+    await resetPassword(clientEmail);
+    alert(`Invite email sent to ${clientEmail}!`);
+  } catch (err) {
+    alert(err.message || 'Could not send invite.');
+  }
+};
   const handleAddClient = async (e) => {
     e.preventDefault();
     if (!newEmail || !newFolderId) return;
@@ -349,10 +364,11 @@ export default function AdminDashboard({ user, onLogout }) {
     try {
       await setDoc(doc(db, "clients", finalEmail), {
         folderId: extractFolderId(newFolderId),
+        driveFolder: newDriveFolder.trim(),
         signatureRequests: [],
         projectValue: "0", status: "Lead", notes: "", createdAt: new Date().toISOString()
       });
-      setIsAdding(false); setNewEmail(''); setNewFolderId(''); fetchClients();
+      setIsAdding(false); setNewEmail(''); setNewFolderId(''); setNewDriveFolder(''); fetchClients();
     } catch (error) { alert("Failed to add client."); }
   };
 
@@ -380,6 +396,22 @@ const sendClientInvite = async (clientEmail) => {
       alert('Could not send invite. Make sure the Apps Script has run so their account exists.');
     }
   };
+  const [newDriveFolder, setNewDriveFolder] = useState('');
+
+const sendClientInvite = async (clientEmail) => {
+  if (!PORTAL_INVITES_ENABLED) return;
+  if (!clientEmail || !clientEmail.includes('@') || clientEmail.endsWith('@evans-portal.com')) {
+    alert('Switch this client to their real email address before sending an invite.');
+    return;
+  }
+  if (!window.confirm(`Send a Client Portal invite email to ${clientEmail}?`)) return;
+  try {
+    await resetPassword(clientEmail);
+    alert(`Invite email sent to ${clientEmail}!`);
+  } catch (err) {
+    alert(err.message || 'Could not send invite.');
+  }
+};
   const deleteClient = async (id) => {
     if (!window.confirm("Are you sure?")) return;
     await deleteDoc(doc(db, "clients", id)); fetchClients();
@@ -516,14 +548,18 @@ const sendClientInvite = async (clientEmail) => {
                 <form onSubmit={handleAddClient} className="bg-white p-6 rounded-xl shadow-lg mb-8 border border-amber-100">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <input type="text" placeholder="Username / Email" value={newEmail} onChange={e => setNewEmail(e.target.value)} className="p-3 border rounded-lg w-full" required />
-                    <input type="text" placeholder="Drive Folder Link or ID" value={newFolderId} onChange={e => setNewFolderId(e.target.value)} className="p-3 border rounded-lg w-full" required />
-                  </div>
+                    <input type="text" placeholder="Google Drive Folder Name (e.g. ANDREWS)" value={newDriveFolder} onChange={e => setNewDriveFolder(e.target.value)} className="p-3 border rounded-lg w-full" />
                   <button className="bg-evans-amber px-6 py-2 rounded font-bold">Save</button>
                 </form>
               )}
 
               <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
                 <div className="overflow-x-auto">
+                  {!PORTAL_INVITES_ENABLED && (
+  <div className="mb-4 px-4 py-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">
+    Invites &amp; password resets are locked for pre-launch. Change <code>PORTAL_INVITES_ENABLED</code> to <code>true</code> in <code>src/firebase.js</code> when ready.
+  </div>
+)}
                 <table className="w-full text-left">
                   <thead className="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-500">
                     <tr>
@@ -542,6 +578,19 @@ const sendClientInvite = async (clientEmail) => {
                           <button onClick={() => copyInvite(client)} className="text-xs mt-1 flex items-center gap-1 text-blue-600 hover:text-blue-800 transition-colors">
                              {copySuccess === client.id ? <CheckCircle size={12}/> : <MessageSquare size={12} />} {copySuccess === client.id ? "Copied!" : "Copy Invite"}
                           </button>
+                          <button
+  type="button"
+  disabled={!PORTAL_INVITES_ENABLED}
+  onClick={() => sendClientInvite(client.id)}
+  title={!PORTAL_INVITES_ENABLED ? 'Locked until launch' : 'Send portal invite email'}
+  className={`text-xs font-semibold ml-3 px-2 py-0.5 rounded ${
+    PORTAL_INVITES_ENABLED
+      ? 'text-evans-heritage hover:underline cursor-pointer'
+      : 'text-black/30 bg-black/5 cursor-not-allowed'
+  }`}
+>
+  Send Invite
+</button>
                           <button
   onClick={() => sendClientInvite(client.id)}
   className="text-xs text-evans-heritage hover:underline font-semibold ml-3"
