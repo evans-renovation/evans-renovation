@@ -381,22 +381,6 @@ const sendClientInvite = async (clientEmail) => {
       setEditingId(null); fetchClients();
     } catch (error) { alert("Error saving changes."); }
   };
-const sendClientInvite = async (clientEmail) => {
-    if (!clientEmail.includes('@') || clientEmail.endsWith('@evans-portal.com')) {
-      alert('Switch this client to their real email address in CLIENT_MAP first before sending an email invite.');
-      return;
-    }
-    if (!window.confirm(`Send a Client Portal invite email to ${clientEmail}? They will receive a link to set their password.`)) {
-      return;
-    }
-    try {
-      await resetPassword(clientEmail);
-      alert(`Invite email sent to ${clientEmail}!`);
-    } catch (error) {
-      alert('Could not send invite. Make sure the Apps Script has run so their account exists.');
-    }
-  };
-  const [newDriveFolder, setNewDriveFolder] = useState('');
 
 const sendClientInvite = async (clientEmail) => {
   if (!PORTAL_INVITES_ENABLED) return;
@@ -549,6 +533,7 @@ const sendClientInvite = async (clientEmail) => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <input type="text" placeholder="Username / Email" value={newEmail} onChange={e => setNewEmail(e.target.value)} className="p-3 border rounded-lg w-full" required />
                     <input type="text" placeholder="Google Drive Folder Name (e.g. ANDREWS)" value={newDriveFolder} onChange={e => setNewDriveFolder(e.target.value)} className="p-3 border rounded-lg w-full" />
+                    </div>
                   <button className="bg-evans-amber px-6 py-2 rounded font-bold">Save</button>
                 </form>
               )}
