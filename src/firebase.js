@@ -48,9 +48,6 @@ export const loginWithEmail = async (email, password) => {
 export const logout = async () => {
   await signOut(auth);
 };
-export const resetPassword = async (email) => {
-  await sendPasswordResetEmail(auth, email);
-};
 // === LAUNCH CONTROL ===
 // Set to true when ready to send real client invite / password reset emails
 export const PORTAL_INVITES_ENABLED = false;
