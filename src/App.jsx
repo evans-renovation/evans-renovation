@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   Hammer, Paintbrush, Ruler, Phone, Mail, MapPin, 
   ChevronRight, Menu, X, Facebook, Instagram, 
-  Sparkles, Send, Loader2, Construction, CheckCircle2
+  Sparkles, Send, Loader2, Construction, CheckCircle2, ClipboardCheck, Droplets
 } from 'lucide-react';
 import ClientPortal from './ClientPortal';
 import ServiceAreaMap from './ServiceAreaMap';
@@ -147,6 +147,11 @@ const systemPrompt = prompts[language];
       serv_2_desc: "We design and install reliable, high-performance bathrooms and kitchens that work perfectly and look stunning.",
       serv_3_title: "Structural & Masonry",
       serv_3_desc: "Structural work and masonry repairs handled with the precision and understanding that local buildings require.",
+      serv_4_title: "Pre-Purchase Walkthrough",
+      serv_4_desc: "Informational on-site walkthrough before you buy to assess structural condition, roofing, and realistic renovation scope.",
+      serv_5_title: "Damp Testing & Diagnosis",
+      serv_5_desc: "On-site moisture testing and root-cause assessment for rising damp, condensation, and trapped moisture in traditional walls.",
+      
 
       // Portfolio
       port_title: "Recent Projects",
@@ -210,6 +215,10 @@ const systemPrompt = prompts[language];
       serv_2_desc: "Nous concevons et installons des cuisines et salles de bains fiables et performantes, aussi fonctionnelles qu'esthétiques.",
       serv_3_title: "Structure & Maçonnerie",
       serv_3_desc: "Travaux structurels et réparations de maçonnerie traités avec la précision que les bâtiments locaux exigent.",
+      serv_4_title: "Visite Conseil Avant Achat",
+      serv_4_desc: "Visite technique sur place avant achat pour évaluer l'état du bâti, la toiture et l'ampleur des travaux.",
+      serv_5_title: "Diagnostic Humidité",
+      serv_5_desc: "Mesures d'humidité sur place et analyse des causes (remontées capillaires, condensation, murs anciens) avec solutions adaptées.",
 
       // Portfolio
       port_title: "Projets Récents",
@@ -281,6 +290,16 @@ const systemPrompt = prompts[language];
       title: t.serv_3_title, 
       desc: t.serv_3_desc, 
       icon: <Ruler className="w-6 h-6 text-evans-amber" /> 
+    },
+    { 
+      title: t.serv_4_title, 
+      desc: t.serv_4_desc, 
+      icon: <ClipboardCheck className="w-6 h-6 text-evans-amber" /> 
+    },
+    { 
+      title: t.serv_5_title, 
+      desc: t.serv_5_desc, 
+      icon: <Doplets className="w-6 h-6 text-evans-amber" /> 
     }
   ];
 
