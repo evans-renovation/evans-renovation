@@ -589,9 +589,9 @@ const systemPrompt = prompts[language];
           </div>
 
           {/* Grid */}
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-6 gap-8">
             {services.map((s, i) => (
-              <div key={i} className="group p-8 bg-white rounded shadow-sm border border-black/5 hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+              <div key={i} className={`group p-8 bg-white rounded shadow-sm border border-black/5 hover:shadow-md hover:-translate-y-1 transition-all duration-300 ${i === 3 ? 'md:col-span-2 md:col-start-2' : 'md:col-span-2'}`}>
                 <div className="w-14 h-14 bg-evans-stone rounded flex items-center justify-center mb-6 transition-colors">
                   {/* The icon itself should also use the sage green or earthy brown */}
                   <span className="text-evans-heritage">{s.icon}</span>
