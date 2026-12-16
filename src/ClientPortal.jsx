@@ -212,7 +212,7 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
     <div className="fixed inset-0 z-[100] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       <button onClick={onClose} className="absolute top-6 right-6 text-white/50 hover:text-white transition-colors z-[110]"><X size={32} /></button>
 
-      <div className="bg-white w-full max-w-6xl rounded-2xl overflow-hidden shadow-2xl h-[85vh] flex flex-col relative">
+      <div className="bg-white w-full max-w-6xl rounded-2xl shadow-2xl h-[92vh] flex flex-col overflow-hidden">
         
         {/* HEADER */}
         <div className="bg-slate-900 p-6 flex justify-between items-center border-b border-slate-800">
@@ -229,7 +229,7 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
         </div>
 
         {/* BODY */}
-        <div className="flex-1 bg-slate-50 relative">
+       <div className="flex-1 min-h-0 flex flex-col bg-slate-50 relative">
           {loading ? (
             <div className="absolute inset-0 flex items-center justify-center text-slate-400"><Loader2 className="animate-spin w-8 h-8" /></div>
           ) : !user ? (
@@ -331,7 +331,8 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                 <>
                   {/* Job Folder Navigation Tabs */}
                   {!currentRequest && clientData?.folders && clientData.folders.length > 0 && (
-                    <div className="flex gap-3 p-4 bg-evans-stone border-b border-black/5 overflow-x-auto">
+                   <div className="flex gap-3 p-4 bg-evans-stone border-b border-black/5 overflow-x-auto shrink-0">
+```
                        {clientData.folders.map(f => (
                           <button 
                              key={f.id}
@@ -359,7 +360,9 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                 const progressPercent = budget > 0 ? Math.min(Math.round((paid / budget) * 100), 100) : 0;
 
                 return activeFolderObj && !currentRequest && (
-                  <div className="bg-white border-b border-black/5 flex flex-col">
+                  <div className="bg-white border-b border-black/5 shrink-0 flex flex-col">
+```[cite: 17]
+*Verification:* Line 363 includes `flex-1 min-h-0` right below `return activeFolderObj && !currentRequest && (`[cite: 17].
                      
                      {/* Financial Progress Bar */}
                      {budget > 0 && (
@@ -378,7 +381,9 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                        </div>
                      )}
 
-                     <div className="p-6 flex flex-col lg:flex-row gap-8 justify-between items-start">
+                    <div className="px-6 py-3 flex flex-col lg:flex-row gap-6 justify-between items-start shrink-0">
+```[cite: 18]
+*Verification:* The `Phase:` and message section uses `px-6 py-3` and `shrink-0` so it takes up less vertical height[cite: 13, 18].
                        {/* Left Column: Status, Admin Note & Site Diary */}
                        <div className="flex flex-col gap-6 flex-1 w-full lg:w-3/5 min-h-0">
                           
@@ -509,10 +514,10 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                 const displayFiles = activeNested ? (activeNested.files || []) : (currentTab?.files || []);
 
                 return (
-                  <div className="flex-1 flex flex-col bg-slate-50 min-h-[380px]">
+                  <div className="flex-1 min-h-0 flex flex-col bg-slate-50">
                     {/* Subfolder Tabs */}
                     {tabs.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-2 px-6 py-3 bg-white border-b border-black/5">
+                     <div className="flex flex-wrap items-center gap-2 px-6 py-3 bg-white border-b border-black/5 shrink-0">
                         {tabs.map(tab => (
                           <button
                             key={tab.id}
@@ -532,7 +537,7 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
 
                     {/* Optional Nested Subfolder Pills (if a subfolder contains sub-subfolders) */}
                     {!previewFile && nestedFolders.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-2 px-6 py-2 bg-slate-100 border-b border-black/5">
+                      <div className="flex flex-wrap items-center gap-2 px-6 py-2 bg-slate-100 border-b border-black/5 shrink-0">
                         {currentTab?.files?.length > 0 && (
                           <button
                             onClick={() => setActiveNestedId(null)}
@@ -585,7 +590,7 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                         {lang === 'fr' ? 'Aucun fichier dans ce dossier pour le moment.' : 'No files in this folder yet.'}
                       </div>
                     ) : (
-                      <div className="p-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 overflow-y-auto">
+                      <div className="flex-1 min-h-0 overflow-y-auto p-5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 content-start">
                         {displayFiles.map(file => {
                           const isImage = file.mimeType?.startsWith('image/');
                           return (
@@ -594,21 +599,24 @@ export default function ClientPortal({ isOpen, onClose, initialLang = 'en' }) {
                               onClick={() => setPreviewFile(file)}
                               className="group bg-white rounded-lg border border-black/10 overflow-hidden shadow-sm hover:shadow-md hover:border-evans-heritage transition-all text-left flex flex-col"
                             >
-                              <div className="h-32 w-full bg-slate-100 flex items-center justify-center overflow-hidden relative">
-                                {isImage ? (
-                                  <img
-                                    src={`https://drive.google.com/thumbnail?id=${file.id}&sz=w600`}
-                                    alt={file.name}
-                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                                    onError={(e) => { e.target.style.display = 'none'; }}
-                                  />
-                                ) : (
-                                  <FileText size={32} className="text-black/25 group-hover:text-evans-heritage transition-colors" />
-                                )}
-                              </div>
-                              <div className="p-3">
-                                <p className="text-xs font-semibold text-evans-earth line-clamp-2 break-words">{file.name}</p>
-                              </div>
+                              <div className="h-24 w-full bg-slate-100 flex items-center justify-center overflow-hidden relative">
+  {isImage ? (
+    <>
+      <FileText size={24} className="text-black/20 absolute" />
+      <img
+        src={`https://drive.google.com/thumbnail?id=${file.id}&sz=w600`}
+        alt={file.name}
+        className="w-full h-full object-cover group-hover:scale-105 transition-transform relative z-10"
+        onError={(e) => { e.target.style.display = 'none'; }}
+      />
+    </>
+  ) : (
+    <FileText size={26} className="text-black/30 group-hover:text-evans-heritage transition-colors" />
+  )}
+</div>
+<div className="p-2">
+  <p className="text-xs font-semibold text-evans-earth line-clamp-2 break-words">{file.name}</p>
+</div>
                             </button>
                           );
                         })}
