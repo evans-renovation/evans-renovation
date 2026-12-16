@@ -624,9 +624,7 @@ const sendClientInvite = async (clientEmail) => {
                                </div>
                              ))}
                              
-                             <button onClick={() => { setLinkingFolderClient(client); setNewFolderName(''); setNewFolderLink(''); }} className="text-xs text-evans-heritage font-semibold hover:underline flex items-center gap-1 mt-1">
-                               <Plus size={12}/> Add Job Folder
-                             </button>
+                             
                           </div>
                         </td>
                         
